@@ -836,11 +836,11 @@ if ($method === 'POST' && $action === 'post') {
     }
 
     // Generate appropriate message
+    // Spam is reported to the client as pending so the filter isn't revealed
+    $publicStatus = ($status === 'spam') ? 'pending' : $status;
     $message = 'Comment posted successfully';
-    if ($status === 'spam') {
-        $message = 'Comment marked as spam';
-    } else if ($status === 'pending') {
-        $message = 'Comment submitted for moderation';
+    if ($publicStatus === 'pending') {
+        $message = 'Thanks! Your comment has been received and is awaiting moderation.';
     } else if ($isTrustedCommenter) {
         $message = 'Comment posted successfully (auto-approved)';
     }
@@ -848,7 +848,7 @@ if ($method === 'POST' && $action === 'post') {
     jsonResponse([
         'success' => true,
         'id' => $commentId,
-        'status' => $status,
+        'status' => $publicStatus,
         'message' => $message,
         'trusted' => $isTrustedCommenter
     ], 201);

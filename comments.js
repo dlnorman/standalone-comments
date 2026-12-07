@@ -291,11 +291,14 @@ class CommentSystem {
                     form.querySelector('input[name="remember_me"]').checked = true;
                 }
 
-                // Reload comments
-                setTimeout(() => {
-                    this.loadComments();
-                    messageEl.textContent = '';
-                }, 2000);
+                // Pending comments aren't shown publicly, so skip the reload (which would also
+                // wipe a reply form) and leave the moderation notice visible
+                if (result.status !== 'pending') {
+                    setTimeout(() => {
+                        this.loadComments();
+                        messageEl.textContent = '';
+                    }, 2000);
+                }
             } else {
                 messageEl.textContent = result.error || 'Failed to post comment';
                 messageEl.className = 'form-message error';
